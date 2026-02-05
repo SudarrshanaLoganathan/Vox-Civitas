@@ -1,0 +1,251 @@
+✅ VOX CIVITAS – STEP-BY-STEP TO-DO LIST (Replit Ready)
+🟢 STEP 1: Project Setup
+
+Create a new Python Replit
+
+Set up folders:
+
+/data
+/models
+/nlp
+/backend
+/frontend
+/utils
+
+
+Install required libraries:
+
+pandas
+
+numpy
+
+nltk
+
+scikit-learn
+
+flask
+
+flask-cors
+
+matplotlib
+
+🟢 STEP 2: Dataset Creation
+
+Create a CSV file data/complaints.csv
+
+Add columns:
+
+complaint_id
+complaint_text
+category
+location
+date
+
+
+Add at least 300–500 sample complaints
+
+Save dataset and load it using pandas
+
+🟢 STEP 3: NLP Preprocessing
+
+Create file: nlp/preprocess.py
+
+Implement:
+
+Lowercasing
+
+Remove punctuation
+
+Tokenization
+
+Stopword removal
+
+Lemmatization
+
+Test preprocessing on sample complaints
+
+Save cleaned text to new column
+
+🟢 STEP 4: Feature Extraction
+
+Create file: nlp/features.py
+
+Implement TF-IDF vectorization
+
+Convert cleaned text into feature vectors
+
+Split data into train & test sets
+
+🟢 STEP 5: Issue Classification Model
+
+Create file: models/classifier.py
+
+Train multiple models:
+
+Naive Bayes
+
+Logistic Regression
+
+Random Forest
+
+Compare accuracy & F1-score
+
+Save the best model using pickle
+
+🟢 STEP 6: Sentiment Analysis
+
+Create file: nlp/sentiment.py
+
+Implement sentiment analysis using VADER
+
+Output sentiment score (positive / neutral / negative)
+
+Map sentiment to urgency value
+
+🟢 STEP 7: Priority Scoring Logic
+
+Create file: utils/priority.py
+
+Define priority formula:
+
+priority = (sentiment_score * weight1) +
+           (complaint_frequency * weight2) +
+           (time_factor * weight3)
+
+
+Test priority scoring on sample complaints
+
+🟢 STEP 8: Smart Routing
+
+Create file: utils/routing.py
+
+Map categories to authorities:
+
+Infrastructure → Corporation
+Sanitation → Municipality
+Water → TWAD
+
+
+Automatically assign authority based on category
+
+🟢 STEP 9: Backend API (Flask)
+
+Create file: backend/app.py
+
+Implement APIs:
+
+Submit complaint
+
+Classify complaint
+
+Get priority score
+
+Track complaint status
+
+Integrate ML model with API
+
+Enable CORS
+
+🟢 STEP 10: Database Integration
+
+Use SQLite / MySQL
+
+Create tables:
+
+Users
+
+Complaints
+
+Authorities
+
+Store complaint status & priority
+
+🟢 STEP 11: Frontend (Basic UI)
+
+Create simple HTML / React UI:
+
+Complaint submission form
+
+Login page
+
+Complaint tracking page
+
+Connect frontend to backend APIs
+
+🟢 STEP 12: Dashboard & Visualization
+
+Create file: utils/dashboard.py
+
+Generate:
+
+Category-wise complaint count
+
+Priority distribution
+
+Sentiment distribution
+
+Plot graphs using matplotlib
+
+🟢 STEP 13: Performance Evaluation
+
+Create file: models/evaluation.py
+
+Calculate:
+
+Accuracy
+
+Precision
+
+Recall
+
+F1-score
+
+Compare:
+
+Rule-based vs ML-based classification
+
+🟢 STEP 14: Testing
+
+Test all APIs
+
+Test model predictions
+
+Test priority routing logic
+
+Fix errors
+
+🟢 STEP 15: Final Outputs
+
+Save trained model
+
+Save graphs
+
+Take screenshots of:
+
+UI
+
+Dashboard
+
+Results
+
+Prepare demo-ready version
+
+🟢 STEP 16: Documentation (Very Important)
+
+Write:
+
+Problem statement
+
+Methodology
+
+Algorithms used
+
+Results & comparison
+
+Future enhancements
+
+🔥 ONE-LINE PROMPT YOU CAN USE IN REPLIT AI
+
+You can start with this:
+
+“Create a Flask-based AI civic complaint system that uses NLP preprocessing, TF-IDF, machine learning classification, sentiment analysis, priority scoring, and role-based routing, following a modular folder structure.”
