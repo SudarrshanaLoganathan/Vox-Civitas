@@ -1,0 +1,112 @@
+import { useComplaints, useUpdateComplaintStatus, useDeleteComplaint } from "@/hooks/use-complaints";
+import { ComplaintCard } from "@/components/ComplaintCard";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Search, Loader2, FilterX } from "lucide-react";
+import { useState } from "react";
+import { type Complaint } from "@shared/schema";
+
+export default function Tracking() {
+  const { data: complaints, isLoading } = useComplaints();
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+
+  const filteredComplaints = complaints?.filter((c) => {
+    const matchesSearch = c.title.toLowerCase().includes(search.toLowerCase()) || 
+                          c.description.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = statusFilter === "all" || c.status === statusFilter;
+    const matchesCategory = categoryFilter === "all" || c.category === categoryFilter;
+    return matchesSearch && matchesStatus && matchesCategory;
+  });
+
+  const categories = Array.from(new Set(complaints?.map(c => c.category).filter(Boolean)));
+
+  return (
+    <div className="min-h-screen bg-slate-50/50 p-6 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h1 className="text-3xl font-display font-bold text-slate-900">Track Reports</h1>
+            <p className="text-muted-foreground mt-1">Monitor progress and updates on community issues</p>
+          </div>
+          <div className="text-sm text-muted-foreground bg-white px-4 py-2 rounded-full border shadow-sm">
+            Total Records: <span className="font-semibold text-primary">{filteredComplaints?.length || 0}</span>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div className="bg-white p-4 rounded-2xl shadow-sm border border-border/50 flex flex-col md:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+            <Input 
+              placeholder="Search reports..." 
+              value={search} 
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-10 h-10 bg-slate-50 border-slate-200"
+            />
+          </div>
+          
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-full md:w-[180px] h-10 bg-slate-50">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="in_progress">In Progress</SelectItem>
+              <SelectItem value="resolved">Resolved</SelectItem>
+              <SelectItem value="rejected">Rejected</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <SelectTrigger className="w-full md:w-[180px] h-10 bg-slate-50">
+              <SelectValue placeholder="Category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              {categories.map((cat) => (
+                <SelectItem key={cat} value={cat as string}>{cat}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {(search || statusFilter !== "all" || categoryFilter !== "all") && (
+            <Button 
+              variant="ghost" 
+              onClick={() => { setSearch(""); setStatusFilter("all"); setCategoryFilter("all"); }}
+              className="text-red-500 hover:text-red-600 hover:bg-red-50"
+            >
+              <FilterX className="w-4 h-4 mr-2" /> Clear
+            </Button>
+          )}
+        </div>
+
+        {/* List */}
+        {isLoading ? (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="h-48 bg-slate-200 animate-pulse rounded-xl" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredComplaints?.map((complaint) => (
+              <ComplaintCard key={complaint.id} complaint={complaint} />
+            ))}
+            
+            {filteredComplaints?.length === 0 && (
+              <div className="col-span-full py-12 text-center text-muted-foreground bg-white rounded-xl border border-dashed">
+                <Search className="w-12 h-12 mx-auto mb-4 text-slate-300" />
+                <h3 className="text-lg font-medium text-slate-900">No reports found</h3>
+                <p>Try adjusting your filters or search terms</p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
