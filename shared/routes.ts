@@ -68,7 +68,8 @@ export const api = {
           byStatus: z.record(z.number()),
           byCategory: z.record(z.number()),
           avgSentiment: z.number(),
-      }),
+        }),
+      },
     },
   },
   evaluation: {
