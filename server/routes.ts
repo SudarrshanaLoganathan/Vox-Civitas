@@ -65,12 +65,12 @@ export async function registerRoutes(
             sentimentScore: parsed.sentiment_score || 0,
             sentimentLabel: parsed.sentiment_label || "Neutral",
             urgency: parsed.urgency || "Medium",
-            priorityScore: parsed.priority_score || 5
+            priorityScore: parsed.priority_score || 5,
+            priorityReason: parsed.reason || `Analysis based on ${parsed.sentiment_label} sentiment and ${parsed.urgency} urgency.`
           };
         }
       } catch (error) {
         console.error("AI Analysis failed:", error);
-        // Fallback to defaults if AI fails
       }
 
       const complaint = await storage.createComplaint({
@@ -79,7 +79,8 @@ export async function registerRoutes(
         sentimentScore: aiAnalysis.sentimentScore,
         sentimentLabel: aiAnalysis.sentimentLabel,
         urgency: aiAnalysis.urgency,
-        priorityScore: aiAnalysis.priorityScore
+        priorityScore: aiAnalysis.priorityScore,
+        priorityReason: aiAnalysis.priorityReason
       });
 
       res.status(201).json(complaint);
@@ -116,6 +117,11 @@ export async function registerRoutes(
   app.get(api.stats.get.path, async (req, res) => {
     const stats = await storage.getStats();
     res.json(stats);
+  });
+
+  app.get(api.evaluation.get.path, async (req, res) => {
+    const metrics = await storage.getEvaluationMetrics();
+    res.json(metrics);
   });
 
   await seedDatabase();

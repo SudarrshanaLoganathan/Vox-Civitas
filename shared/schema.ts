@@ -28,10 +28,24 @@ export const complaints = pgTable("complaints", {
   sentimentLabel: text("sentiment_label"), // positive, neutral, negative
   priorityScore: real("priority_score"), // 0 to 10
   urgency: text("urgency"), // low, medium, high
+  priorityReason: text("priority_reason"), // AI explanation
   
   userId: integer("user_id").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Performance metrics for Admin Analytics
+export const evaluationMetrics = pgTable("evaluation_metrics", {
+  id: serial("id").primaryKey(),
+  accuracy: real("accuracy").notNull(),
+  precision: real("precision").notNull(),
+  recall: real("recall").notNull(),
+  f1Score: real("f1_score").notNull(),
+  baselineAccuracy: real("baseline_accuracy").notNull(),
+  baselinePrecision: real("baseline_precision").notNull(),
+  confusionMatrix: text("confusion_matrix").notNull(), // JSON string
+  timestamp: timestamp("timestamp").defaultNow(),
 });
 
 // Chat (Merged from integration)

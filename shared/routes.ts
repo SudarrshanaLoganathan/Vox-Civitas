@@ -68,6 +68,22 @@ export const api = {
           byStatus: z.record(z.number()),
           byCategory: z.record(z.number()),
           avgSentiment: z.number(),
+      }),
+    },
+  },
+  evaluation: {
+    get: {
+      method: 'GET' as const,
+      path: '/api/evaluation',
+      responses: {
+        200: z.object({
+          accuracy: z.number(),
+          precision: z.number(),
+          recall: z.number(),
+          f1Score: z.number(),
+          baselineAccuracy: z.number(),
+          baselinePrecision: z.number(),
+          confusionMatrix: z.string(),
         }),
       },
     },
