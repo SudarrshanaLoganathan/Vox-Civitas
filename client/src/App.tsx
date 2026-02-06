@@ -10,6 +10,7 @@ import Dashboard from "@/pages/Dashboard";
 import Tracking from "@/pages/Tracking";
 import ComplaintDetails from "@/pages/ComplaintDetails";
 import Login from "@/pages/Login";
+import Evaluation from "@/pages/Evaluation";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/tracking" component={Tracking} />
       <Route path="/complaints/:id" component={ComplaintDetails} />
       <Route path="/login" component={Login} />
+      <Route path="/admin/evaluation" component={Evaluation} />
       <Route component={NotFound} />
     </Switch>
   );

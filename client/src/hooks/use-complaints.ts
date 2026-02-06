@@ -129,3 +129,15 @@ export function useStats() {
     },
   });
 }
+
+export function useEvaluation() {
+  return useQuery({
+    queryKey: [api.evaluation.get.path],
+    queryFn: async () => {
+      const res = await fetch(api.evaluation.get.path);
+      if (!res.ok) throw new Error("Failed to fetch evaluation metrics");
+      const data = await res.json();
+      return api.evaluation.get.responses[200].parse(data);
+    },
+  });
+}

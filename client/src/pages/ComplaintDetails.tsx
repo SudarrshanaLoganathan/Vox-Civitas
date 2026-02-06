@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, ArrowLeft, MapPin, Clock, Trash2, BrainCircuit } from "lucide-react";
+import { Loader2, ArrowLeft, MapPin, Clock, Trash2, BrainCircuit, AlertCircle, Info } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import {
@@ -43,7 +43,7 @@ export default function ComplaintDetails() {
   };
 
   const getUrgencyColor = (urgency: string | null) => {
-    switch (urgency) {
+    switch (urgency?.toLowerCase()) {
       case "high": return "bg-red-100 text-red-800 border-red-200";
       case "medium": return "bg-orange-100 text-orange-800 border-orange-200";
       default: return "bg-green-100 text-green-800 border-green-200";
@@ -100,29 +100,46 @@ export default function ComplaintDetails() {
               </CardContent>
             </Card>
 
-            <Card className="shadow-md border-primary/20 bg-gradient-to-br from-white to-blue-50/30">
-              <CardHeader className="pb-3">
+            <Card className="shadow-md border-primary/20 bg-gradient-to-br from-white to-blue-50/30 overflow-hidden">
+              <CardHeader className="pb-3 border-b bg-white/50">
                 <CardTitle className="flex items-center gap-2 text-primary">
-                  <BrainCircuit className="w-5 h-5" /> AI Analysis
+                  <BrainCircuit className="w-5 h-5" /> AI Analysis & Explainability
                 </CardTitle>
               </CardHeader>
-              <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <AnalysisItem label="Category" value={complaint.category || "N/A"} />
-                <AnalysisItem 
-                  label="Urgency" 
-                  value={complaint.urgency || "Low"} 
-                  className={getUrgencyColor(complaint.urgency)} 
-                />
-                <AnalysisItem 
-                  label="Sentiment" 
-                  value={complaint.sentimentLabel || "Neutral"} 
-                  subValue={`${Math.round((complaint.sentimentScore || 0) * 100)}%`}
-                />
-                <AnalysisItem 
-                  label="Priority Score" 
-                  value={(complaint.priorityScore || 0).toFixed(1)} 
-                  subValue="/ 10"
-                />
+              <CardContent className="pt-6 space-y-6">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <AnalysisItem label="Category" value={complaint.category || "N/A"} />
+                  <AnalysisItem 
+                    label="Urgency" 
+                    value={complaint.urgency || "Low"} 
+                    className={getUrgencyColor(complaint.urgency)} 
+                  />
+                  <AnalysisItem 
+                    label="Sentiment" 
+                    value={complaint.sentimentLabel || "Neutral"} 
+                    subValue={`${Math.round((complaint.sentimentScore || 0) * 100)}%`}
+                  />
+                  <AnalysisItem 
+                    label="Priority Score" 
+                    value={(complaint.priorityScore || 0).toFixed(1)} 
+                    subValue="/ 10"
+                  />
+                </div>
+
+                {/* Explainability Panel */}
+                <div className="bg-blue-50/50 border border-blue-100 p-4 rounded-xl">
+                  <div className="flex items-start gap-3">
+                    <div className="bg-blue-100 p-2 rounded-lg text-blue-600">
+                      <Info className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-blue-900 mb-1">Priority Explanation</h4>
+                      <p className="text-blue-800 text-sm leading-relaxed">
+                        {complaint.priorityReason || "Analysis in progress... AI evaluates sentiment patterns, urgency keywords, and historical frequency to determine prioritization."}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>

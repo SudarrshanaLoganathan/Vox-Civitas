@@ -3,9 +3,12 @@ import { ComplaintCard } from "@/components/ComplaintCard";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Search, Loader2, FilterX } from "lucide-react";
+import { Search, Loader2, FilterX, AlertCircle, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { type Complaint } from "@shared/schema";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Link } from "wouter";
 
 export default function Tracking() {
   const { data: complaints, isLoading } = useComplaints();
@@ -21,11 +24,64 @@ export default function Tracking() {
     return matchesSearch && matchesStatus && matchesCategory;
   });
 
+  // Authority View: Top 5 Urgent Issues
+  const urgentIssues = complaints
+    ?.filter(c => c.status !== 'resolved')
+    .sort((a, b) => (b.priorityScore || 0) - (a.priorityScore || 0))
+    .slice(0, 5) || [];
+
   const categories = Array.from(new Set(complaints?.map(c => c.category).filter(Boolean)));
+
+  const getPriorityColor = (score: number) => {
+    if (score >= 7) return "bg-red-500 text-white";
+    if (score >= 4) return "bg-orange-500 text-white";
+    return "bg-green-500 text-white";
+  };
+
+  const getPriorityLabel = (score: number) => {
+    if (score >= 7) return "High";
+    if (score >= 4) return "Medium";
+    return "Low";
+  };
 
   return (
     <div className="min-h-screen bg-slate-50/50 p-6 md:p-8">
       <div className="max-w-7xl mx-auto space-y-8">
+        
+        {/* Authority View: Urgent Issues */}
+        {urgentIssues.length > 0 && (
+          <Card className="border-red-100 bg-red-50/30">
+            <CardHeader className="pb-3 flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-red-900 flex items-center gap-2">
+                  <ShieldAlert className="w-5 h-5" /> Authority View: Urgent Issues
+                </CardTitle>
+                <p className="text-sm text-red-700/70">Top 5 issues requiring immediate attention</p>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {urgentIssues.map(issue => (
+                  <Link key={issue.id} href={`/complaints/${issue.id}`}>
+                    <a className="flex items-center justify-between p-3 bg-white rounded-lg border border-red-100 hover:shadow-md transition-all group">
+                      <div className="flex items-center gap-3">
+                        <Badge className={getPriorityColor(issue.priorityScore || 0)}>
+                          {getPriorityLabel(issue.priorityScore || 0)}
+                        </Badge>
+                        <span className="font-medium text-slate-900 group-hover:text-primary transition-colors">{issue.title}</span>
+                      </div>
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                        <span className="hidden sm:inline">{issue.category}</span>
+                        <Badge variant="outline" className="bg-white">Score: {(issue.priorityScore || 0).toFixed(1)}</Badge>
+                      </div>
+                    </a>
+                  </Link>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-display font-bold text-slate-900">Track Reports</h1>
