@@ -30,7 +30,14 @@ export async function registerRoutes(
       const input = api.complaints.create.input.parse(req.body);
 
       // AI Analysis
-      let aiAnalysis = {
+      let aiAnalysis: {
+        category: string;
+        sentimentScore: number;
+        sentimentLabel: string;
+        urgency: string;
+        priorityScore: number;
+        priorityReason?: string;
+      } = {
         category: "Other",
         sentimentScore: 0,
         sentimentLabel: "Neutral",
@@ -80,8 +87,8 @@ export async function registerRoutes(
         sentimentLabel: aiAnalysis.sentimentLabel,
         urgency: aiAnalysis.urgency,
         priorityScore: aiAnalysis.priorityScore,
-        priorityReason: aiAnalysis.priorityReason
-      });
+        priorityReason: aiAnalysis.priorityReason || null
+      } as any);
 
       res.status(201).json(complaint);
     } catch (err) {

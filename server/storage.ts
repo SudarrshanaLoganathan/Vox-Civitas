@@ -1,6 +1,6 @@
 import { db } from "./db";
 import {
-  users, complaints,
+  users, complaints, evaluationMetrics,
   type User, type InsertUser,
   type Complaint, type InsertComplaint
 } from "@shared/schema";
