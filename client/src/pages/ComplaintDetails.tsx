@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Loader2, ArrowLeft, MapPin, Clock, Trash2, BrainCircuit, AlertCircle, Info } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,7 +24,7 @@ export default function ComplaintDetails() {
   const { id } = useParams();
   const [, navigate] = useLocation();
   const complaintId = parseInt(id || "0");
-  
+  const { user } = useAuth();
   const { data: complaint, isLoading } = useComplaint(complaintId);
   const { mutate: updateStatus, isPending: isUpdating } = useUpdateComplaintStatus();
   const { mutate: deleteComplaint, isPending: isDeleting } = useDeleteComplaint();
@@ -155,7 +156,7 @@ export default function ComplaintDetails() {
                   <Select 
                     defaultValue={complaint.status} 
                     onValueChange={(val) => updateStatus({ id: complaintId, status: val })}
-                    disabled={isUpdating}
+                    disabled={isUpdating || !user || !["admin", "authority"].includes(user.role)}
                   >
                     <SelectTrigger className="w-full">
                       <SelectValue />

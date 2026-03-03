@@ -3,9 +3,11 @@ import { Link } from "wouter";
 import { ArrowRight, CheckCircle, Shield, Users, BarChart3 } from "lucide-react";
 import { useComplaints } from "@/hooks/use-complaints";
 import { ComplaintCard } from "@/components/ComplaintCard";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Landing() {
   const { data: complaints, isLoading } = useComplaints();
+  const { user } = useAuth();
 
   // Show only last 3 complaints
   const recentComplaints = complaints?.slice(0, 3) || [];
@@ -18,9 +20,16 @@ export default function Landing() {
         <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 via-transparent to-transparent"></div>
         
         <div className="container relative mx-auto px-4 text-center z-10">
-          <div className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-sm font-medium text-blue-800 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <span className="flex h-2 w-2 rounded-full bg-blue-600 mr-2"></span>
-            Civic AI Powered Platform
+          <div className="flex flex-col items-center gap-3 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-sm font-medium text-blue-800">
+              <span className="flex h-2 w-2 rounded-full bg-blue-600 mr-2"></span>
+              Civic AI Powered Platform
+            </div>
+            {user && (
+              <p className="text-sm text-slate-700">
+                Signed in as <span className="font-semibold">{user.username}</span>
+              </p>
+            )}
           </div>
           
           <h1 className="mx-auto max-w-4xl font-display text-5xl font-bold tracking-tight text-slate-900 sm:text-7xl animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100">

@@ -4,12 +4,25 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, Cell
 import { Loader2, Zap, Target, BarChart3, Binary } from "lucide-react";
 
 export default function Evaluation() {
-  const { data: metrics, isLoading } = useEvaluation();
+  const { data: metrics, isLoading, error } = useEvaluation();
 
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-[calc(100vh-4rem)]">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col justify-center items-center h-[calc(100vh-4rem)] gap-2">
+        <p className="text-sm text-red-600 font-medium">
+          Failed to load evaluation metrics.
+        </p>
+        <p className="text-xs text-slate-500">
+          This project&apos;s AI prioritization accuracy details are temporarily unavailable.
+        </p>
       </div>
     );
   }

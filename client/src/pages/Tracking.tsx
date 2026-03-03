@@ -1,4 +1,4 @@
-import { useComplaints, useUpdateComplaintStatus, useDeleteComplaint } from "@/hooks/use-complaints";
+import { useComplaints, useUpdateComplaintStatus, useAssignComplaint } from "@/hooks/use-complaints";
 import { ComplaintCard } from "@/components/ComplaintCard";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -9,9 +9,15 @@ import { type Complaint } from "@shared/schema";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
+import { useAuth } from "@/context/AuthContext";
+import { useUsers } from "@/hooks/use-users";
 
 export default function Tracking() {
+  const { user } = useAuth();
   const { data: complaints, isLoading } = useComplaints();
+  const { mutate: updateStatus } = useUpdateComplaintStatus();
+  const { mutate: assignComplaint } = useAssignComplaint();
+  const { data: users } = useUsers();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -21,7 +27,14 @@ export default function Tracking() {
                           c.description.toLowerCase().includes(search.toLowerCase());
     const matchesStatus = statusFilter === "all" || c.status === statusFilter;
     const matchesCategory = categoryFilter === "all" || c.category === categoryFilter;
-    return matchesSearch && matchesStatus && matchesCategory;
+
+    // For authorities, show only complaints assigned to them
+    const matchesAssignee =
+      !user || user.role !== "authority"
+        ? true
+        : c.assignedToUsername === user.username;
+
+    return matchesSearch && matchesStatus && matchesCategory && matchesAssignee;
   });
 
   // Authority View: Top 5 Urgent Issues
@@ -150,9 +163,79 @@ export default function Tracking() {
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredComplaints?.map((complaint) => (
-              <ComplaintCard key={complaint.id} complaint={complaint} />
+              <div key={complaint.id} className="space-y-2">
+                <ComplaintCard complaint={complaint} />
+
+                {/* Admin assignment controls */}
+                {user?.role === "admin" && (
+                  <div className="flex items-center justify-between bg-white rounded-lg border px-3 py-2 text-xs">
+                    <span className="text-muted-foreground">
+                      Assigned to:{" "}
+                      <span className="font-semibold">
+                        {complaint.assignedToUsername || "Unassigned"}
+                      </span>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <Select
+                        value={complaint.assignedToUsername || "unassigned"}
+                        onValueChange={(val) => {
+                          if (val === "unassigned") {
+                            // Clear assignment by setting empty string
+                            assignComplaint({
+                              id: complaint.id,
+                              assignedToUsername: "",
+                            });
+                          } else {
+                            assignComplaint({
+                              id: complaint.id,
+                              assignedToUsername: val,
+                            });
+                          }
+                        }}
+                      >
+                        <SelectTrigger className="w-40 h-8 text-xs">
+                          <SelectValue placeholder="Assign to" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="unassigned">Unassigned</SelectItem>
+                          {users
+                            ?.filter((u) => u.role === "authority")
+                            .map((u) => (
+                              <SelectItem key={u.id} value={u.username}>
+                                {u.username}
+                              </SelectItem>
+                            ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
+
+                {/* Authority / admin status controls */}
+                {user && ["authority", "admin"].includes(user.role) && (
+                  <div className="flex items-center justify-between bg-white rounded-lg border px-3 py-2 text-xs">
+                    <span className="text-muted-foreground">Status:</span>
+                    <Select
+                      defaultValue={complaint.status}
+                      onValueChange={(val) =>
+                        updateStatus({ id: complaint.id, status: val })
+                      }
+                    >
+                      <SelectTrigger className="w-36 h-8">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="in_progress">In Progress</SelectItem>
+                        <SelectItem value="resolved">Resolved</SelectItem>
+                        <SelectItem value="rejected">Rejected</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+              </div>
             ))}
-            
+
             {filteredComplaints?.length === 0 && (
               <div className="col-span-full py-12 text-center text-muted-foreground bg-white rounded-xl border border-dashed">
                 <Search className="w-12 h-12 mx-auto mb-4 text-slate-300" />

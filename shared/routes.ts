@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertComplaintSchema, complaints, insertUserSchema, users } from './schema';
+import { insertComplaintSchema, complaints, users } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -49,6 +49,15 @@ export const api = {
         404: errorSchemas.notFound,
       },
     },
+    assign: {
+      method: 'PATCH' as const,
+      path: '/api/complaints/:id/assign',
+      input: z.object({ assignedToUsername: z.string() }),
+      responses: {
+        200: z.custom<typeof complaints.$inferSelect>(),
+        404: errorSchemas.notFound,
+      },
+    },
     delete: {
       method: 'DELETE' as const,
       path: '/api/complaints/:id',
@@ -75,7 +84,7 @@ export const api = {
   evaluation: {
     get: {
       method: 'GET' as const,
-      path: '/api/evaluation',
+      path: '/api/evaluation-metrics',
       responses: {
         200: z.object({
           accuracy: z.number(),
@@ -86,6 +95,26 @@ export const api = {
           baselinePrecision: z.number(),
           confusionMatrix: z.string(),
         }),
+      },
+    },
+  },
+  users: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/users',
+      responses: {
+        200: z.array(z.custom<typeof users.$inferSelect>()),
+      },
+    },
+    updateRole: {
+      method: 'PATCH' as const,
+      path: '/api/users/:id/role',
+      input: z.object({
+        role: z.enum(['citizen', 'authority', 'admin']),
+      }),
+      responses: {
+        200: z.custom<typeof users.$inferSelect>(),
+        404: errorSchemas.notFound,
       },
     },
   },

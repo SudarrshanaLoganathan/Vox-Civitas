@@ -72,13 +72,19 @@ export function useCreateComplaint() {
 export function useUpdateComplaintStatus() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const storedUser = typeof window !== "undefined"
+    ? JSON.parse(localStorage.getItem("auth_user") || "null")
+    : null;
 
   return useMutation({
     mutationFn: async ({ id, status }: { id: number; status: string }) => {
       const url = buildUrl(api.complaints.updateStatus.path, { id });
       const res = await fetch(url, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(storedUser?.role && { "X-User-Role": storedUser.role }),
+        },
         body: JSON.stringify({ status }),
       });
 
@@ -141,3 +147,54 @@ export function useEvaluation() {
     },
   });
 }
+
+export function useAssignComplaint() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const storedUser =
+    typeof window !== "undefined"
+      ? JSON.parse(localStorage.getItem("auth_user") || "null")
+      : null;
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      assignedToUsername,
+    }: {
+      id: number;
+      assignedToUsername: string;
+    }) => {
+      const url = buildUrl(api.complaints.assign.path, { id });
+      const res = await fetch(url, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(storedUser?.role && { "X-User-Role": storedUser.role }),
+        },
+        body: JSON.stringify({ assignedToUsername }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.message || "Failed to assign complaint");
+      }
+
+      return api.complaints.assign.responses[200].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.complaints.list.path] });
+      toast({
+        title: "Complaint Assigned",
+        description: "The complaint has been assigned to the selected authority.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Assignment Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+}
+
